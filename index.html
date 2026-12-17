@@ -1,0 +1,183 @@
+
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRIME PLAYER ANALYSIS</title>
+<style>
+body{margin:0;background:#f2f4f8;color:#17243b;font-family:Tahoma,Arial}
+header{background:#101d35;color:white;text-align:center;padding:25px;border-bottom:4px solid #d9ad45}
+header h1{margin:8px;font-size:24px}
+header p{color:#e5b84d}
+main{max-width:850px;margin:20px auto;padding:12px}
+.card{background:white;padding:18px;margin-bottom:15px;border-radius:12px;box-shadow:0 2px 8px #0001}
+h2{font-size:19px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px}
+label{font-weight:bold;font-size:13px}
+button{background:#142744;color:white;border:0;padding:12px 15px;border-radius:8px;margin:4px;cursor:pointer}
+.gold{background:#d9ad45;color:#17243b}
+.tabs{display:flex;flex-wrap:wrap}
+.tabs button{flex:1}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:10px 5px;border-bottom:1px solid #ddd;text-align:right}
+</style>
+</head>
+<body>
+<header>
+<h2 style="color:#e5b84d">PRIME</h2>
+<h1>PLAYER ANALYSIS</h1>
+<p>FOOTBALL PLAYER EVALUATION & DEVELOPMENT</p>
+</header>
+<main>
+<div class="tabs">
+<button onclick="show('players')">اللاعبون</button>
+<button onclick="show('add')">إضافة لاعب</button>
+<button onclick="show('evaluation')">التقييم</button>
+<button onclick="show('reports')">التقارير</button>
+</div>
+
+<section id="players" class="card">
+<h2>قائمة اللاعبين</h2>
+<div id="playerList"></div>
+</section>
+
+<section id="add" class="card hidden">
+<h2>إضافة لاعب جديد</h2>
+<label>اسم اللاعب</label>
+<input id="newName" placeholder="اسم اللاعب">
+<label>المرحلة السنية</label>
+<select id="newAge">
+<option>U8</option><option>U9</option>
+<option>U10</option><option>U11</option>
+<option>U12</option><option>U13</option><option>U14</option>
+</select>
+<label>مركز اللعب</label>
+<input id="newPosition" placeholder="مركز اللاعب">
+<button class="gold" onclick="addPlayer()">حفظ اللاعب</button>
+</section>
+
+<section id="evaluation" class="card hidden">
+<h2>تسجيل تقييم</h2>
+<label>اسم اللاعب</label>
+<select id="playerChoice"></select>
+<label>تاريخ التقييم</label>
+<input type="date" id="evalDate">
+<label>مجال التقييم</label>
+<select id="category">
+<option>بدني</option>
+<option>فني</option>
+<option>خططي</option>
+<option>نفسي</option>
+</select>
+<label>عنصر التقييم</label>
+<input id="skill" placeholder="مثال: التوافق الحركي">
+<label>الدرجة من 10</label>
+<input id="score" type="number" min="0" max="10">
+<label>التقدير</label>
+<select id="level">
+<option>ممتاز</option>
+<option>جيد جداً</option>
+<option>جيد</option>
+<option>مقبول</option>
+<option>يحتاج إلى تطوير</option>
+</select>
+<label>ملاحظات المدرب</label>
+<textarea id="notes" placeholder="ملاحظات التقييم"></textarea>
+<button class="gold" onclick="saveEvaluation()">حفظ التقييم</button>
+</section>
+
+<section id="reports" class="card hidden">
+<h2>تقارير اللاعبين</h2>
+<select id="reportChoice" onchange="report()"></select>
+<div id="reportContent"></div>
+<button onclick="window.print()">طباعة / PDF</button>
+</section>
+</main>
+
+<script>
+let players=JSON.parse(localStorage.getItem('primePlayers')||'[]');
+let evaluations=JSON.parse(localStorage.getItem('primeEvaluations')||'[]');
+
+function saveData(){
+localStorage.setItem('primePlayers',JSON.stringify(players));
+localStorage.setItem('primeEvaluations',JSON.stringify(evaluations));
+render();
+}
+
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+render();
+}
+
+function addPlayer(){
+let name=document.getElementById('newName').value.trim();
+if(!name){alert('اكتب اسم اللاعب');return;}
+players.push({
+id:Date.now(),
+name:name,
+age:document.getElementById('newAge').value,
+position:document.getElementById('newPosition').value
+});
+saveData();
+alert('تم حفظ اللاعب');
+show('players');
+}
+
+function saveEvaluation(){
+let id=Number(document.getElementById('playerChoice').value);
+let skill=document.getElementById('skill').value.trim();
+let score=document.getElementById('score').value;
+if(!id||!skill||score===''||Number(score)<0||Number(score)>10){
+alert('أكمل بيانات التقييم');
+return;
+}
+evaluations.push({
+id:Date.now(),
+playerId:id,
+date:document.getElementById('evalDate').value,
+category:document.getElementById('category').value,
+skill:skill,
+score:Number(score),
+level:document.getElementById('level').value,
+notes:document.getElementById('notes').value
+});
+saveData();
+alert('تم حفظ التقييم بنجاح');
+}
+
+function render(){
+document.getElementById('playerList').innerHTML=players.length?
+'<table><tr><th>اللاعب</th><th>السن</th><th>المركز</th></tr>'+
+players.map(p=>'<tr><td>'+p.name+'</td><td>'+p.age+'</td><td>'+p.position+'</td></tr>').join('')+
+'</table>':'لا يوجد لاعبون حتى الآن';
+
+let options=players.map(p=>'<option value="'+p.id+'">'+p.name+' - '+p.age+'</option>').join('');
+document.getElementById('playerChoice').innerHTML=options;
+document.getElementById('reportChoice').innerHTML=options;
+report();
+}
+
+function report(){
+let id=Number(document.getElementById('reportChoice').value);
+let p=players.find(x=>x.id===id);
+let box=document.getElementById('reportContent');
+if(!p){box.innerHTML='لا توجد بيانات';return;}
+let data=evaluations.filter(e=>e.playerId===id);
+box.innerHTML='<h3>'+p.name+' - '+p.age+'</h3>'+
+'<p>إجمالي التقييمات: '+data.length+'</p>'+
+(data.length?
+'<table><tr><th>التاريخ</th><th>المجال</th><th>العنصر</th><th>الدرجة</th><th>التقدير</th></tr>'+
+data.map(e=>'<tr><td>'+e.date+'</td><td>'+e.category+'</td><td>'+e.skill+'<br>'+e.notes+'</td><td>'+e.score+'/10</td><td>'+e.level+'</td></tr>').join('')+
+'</table>':'لا توجد تقييمات مسجلة');
+}
+
+document.getElementById('evalDate').value=new Date().toISOString().slice(0,10);
+render();
+</script>
+</body>
+</html>
+
